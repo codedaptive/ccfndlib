@@ -1,5 +1,5 @@
 use crate::{parse_request::parse_request, Command};
-use ccfndlib::{FileInput, Obligation};
+use ccfndlib::{Error, FileInput, Obligation};
 
 fn input() -> FileInput {
     FileInput {
@@ -68,6 +68,6 @@ fn parse_request_contract() {
         ("invalid verb", "other", b"{}"),
     ];
     for (name, verb, bytes) in invalid {
-        assert!(parse_request(verb, bytes).is_err(), "{name}");
+        assert_eq!(parse_request(verb, bytes), Err(Error::Invalid), "{name}");
     }
 }

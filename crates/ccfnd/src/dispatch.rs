@@ -21,7 +21,7 @@ fn execute() -> Result<(), Error> {
     let [flag, path, verb] = args.as_slice() else {
         return Err(Error::Invalid);
     };
-    if flag != "--db" || path.is_empty() {
+    if flag != "--db" {
         return Err(Error::Invalid);
     }
     let Some(verb @ ("file" | "get" | "tally")) = verb.to_str() else {

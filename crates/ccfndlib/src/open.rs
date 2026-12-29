@@ -22,7 +22,11 @@ const SCHEMA: &str = "CREATE TABLE findings (
 
 impl Store {
     pub fn open(path: impl AsRef<Path>) -> Result<Self, Error> {
-        let mut connection = connect(path.as_ref())?;
+        let path = path.as_ref();
+        if path.as_os_str().is_empty() {
+            return Err(Error::Invalid);
+        }
+        let mut connection = connect(path)?;
         let empty = connection
             .query_row("PRAGMA page_count", [], |row| row.get::<_, u64>(0))
             .map_err(|_| Error::Storage)?

@@ -1,4 +1,4 @@
-use ccfndlib::{FileInput, Obligation, Store};
+use ccfndlib::{Error, FileInput, Obligation, Store};
 use std::sync::{Arc, Barrier};
 use std::thread;
 
@@ -112,6 +112,7 @@ fn file_rejects_acceptance_changes_without_changing_row_or_counts() {
 
 #[test]
 fn open_rejects_damaged_or_unreadable_storage_without_mutation() {
+    assert_eq!(Store::open("").err(), Some(Error::Invalid));
     let dir = tempfile::tempdir().unwrap();
     let damaged = dir.path().join("damaged.sqlite");
     let bytes = b"not a sqlite database";

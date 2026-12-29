@@ -61,6 +61,7 @@ fn file_get_and_tally_round_trip_normalized_json() {
 
 #[test]
 fn errors_are_single_exact_json_objects_without_stdout() {
+    failure(run(Path::new(""), "tally", &json!({})), "invalid");
     let dir = tempfile::tempdir().unwrap();
     let db = dir.path().join("findings.sqlite");
     let mut invalid = request();
