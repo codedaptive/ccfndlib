@@ -23,3 +23,9 @@ Without a deduplication key, each filing creates a new observation. With a key, 
 ## Rust interface
 
 Open a store with `ccfndlib::Store::open(path)`, then use `file(FileInput)`, `get(&str)` and `tally()`. Each returns a `Result`; `Error::kind()` provides the same error names as the CLI. A valid new database path needs an existing parent directory.
+
+## Configuration
+
+`ccfndlib::findings_config(directory)` returns a `ccutillib` `ConfigFile` for `<directory>/.code-chi/findings.toml`. The caller supplies the directory and its own typed, serde-serializable settings; ccutillib handles the file. Use `write(&settings)` and `read::<Settings>()` for typed write and read-back. Reading a missing configuration returns `None` without creating it or relocating an old file. To move a caller-selected old file, explicitly call `relocate_from(&old_path)` and then read the settings at the destination.
+
+Configuration does not select the SQLite database path or add a setup CLI: callers continue to supply the store path explicitly.
