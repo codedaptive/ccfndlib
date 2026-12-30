@@ -49,7 +49,7 @@ dependencies = [
 
 [[package]]
 name = "ccfndlib"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "ccutillib",
  "rusqlite",
@@ -60,8 +60,9 @@ dependencies = [
 
 [[package]]
 name = "ccutillib"
-version = "0.1.0"
-source = "git+https://github.com/codedaptive/ccutillib.git?rev=27cd1a8a10fc2b04bf6e3a919710786956d88652#27cd1a8a10fc2b04bf6e3a919710786956d88652"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8da3bf40c7def5ebb949e1e7a8078a51f728fdba00684baf2713b3726cb51124"
 dependencies = [
  "ccutillib-interfaces",
  "serde",
@@ -71,8 +72,9 @@ dependencies = [
 
 [[package]]
 name = "ccutillib-interfaces"
-version = "0.1.0"
-source = "git+https://github.com/codedaptive/ccutillib.git?rev=27cd1a8a10fc2b04bf6e3a919710786956d88652#27cd1a8a10fc2b04bf6e3a919710786956d88652"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fceba713c672ce9c7d4c6d90b622f609f12cbbd70777a5a8cdd0d7eb1ef4f26e"
 
 [[package]]
 name = "cfg-if"
