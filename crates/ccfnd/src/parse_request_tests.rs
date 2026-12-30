@@ -1,5 +1,5 @@
 use crate::{parse_request::parse_request, Command};
-use ccfndlib::{Error, FileInput, Obligation};
+use ccfndlib::{Action, Decision, Error, FileInput, Obligation};
 
 fn input() -> FileInput {
     FileInput {
@@ -8,6 +8,8 @@ fn input() -> FileInput {
         path: "src/name:28.rs".into(),
         line: None,
         by: "reviewer".into(),
+        owner: None,
+        group_id: None,
         category: "test".into(),
         severity: 2,
         evidence: " evidence ".into(),
@@ -20,10 +22,12 @@ fn input() -> FileInput {
 #[test]
 fn parse_request_contract() {
     let minimal = br#"{"source":"change:C7","revision":"rev 1","path":"src/name:28.rs","by":"reviewer","category":"test","severity":2,"evidence":" evidence "}"#;
-    let explicit_nulls = br#"{"source":"change:C7","revision":"rev 1","path":"src/name:28.rs","line":null,"by":"reviewer","category":"test","severity":2,"evidence":" evidence ","dedupe_key":null,"links":[],"obligation":null}"#;
-    let full = br#"{"source":"change:C7","revision":"rev 1","path":"src/name:28.rs","line":7,"by":"reviewer","category":"test","severity":2,"evidence":" evidence ","dedupe_key":"key:1","links":["wo:W8","ref: two"],"obligation":{"id":"O3","accepted_by":"owner"}}"#;
+    let explicit_nulls = br#"{"source":"change:C7","revision":"rev 1","path":"src/name:28.rs","line":null,"by":"reviewer","owner":null,"group_id":null,"category":"test","severity":2,"evidence":" evidence ","dedupe_key":null,"links":[],"obligation":null}"#;
+    let full = br#"{"source":"change:C7","revision":"rev 1","path":"src/name:28.rs","line":7,"by":"reviewer","owner":"lib","group_id":"lib:2026-12-29","category":"test","severity":2,"evidence":" evidence ","dedupe_key":"key:1","links":["wo:W8","ref: two"],"obligation":{"id":"O3","accepted_by":"owner"}}"#;
     let mut populated = input();
     populated.line = Some(7);
+    populated.owner = Some("lib".into());
+    populated.group_id = Some("lib:2026-12-29".into());
     populated.dedupe_key = Some("key:1".into());
     populated.links = vec!["wo:W8".into(), "ref: two".into()];
     populated.obligation = Some(Obligation { id: "O3".into(), accepted_by: "owner".into() });
@@ -34,6 +38,41 @@ fn parse_request_contract() {
         ("populated optionals", "file", full.as_slice(), Command::File(populated)),
         ("get", "get", b" {\"id\":\"F1\"} \n".as_slice(), Command::Get("F1".into())),
         ("tally", "tally", b" { } \n".as_slice(), Command::Tally),
+        (
+            "tokenless decision",
+            "decide",
+            br#"{"id":"1","actor":"designer","action":"dismiss","reason":"Not actionable"}"#.as_slice(),
+            Command::Decide(Decision {
+                id: "1".into(),
+                decision_id: None,
+                actor: "designer".into(),
+                reason: "Not actionable".into(),
+                evidence: None,
+                action: Action::Dismiss,
+            }),
+        ),
+        (
+            "flat action payload with token and evidence",
+            "decide",
+            br#"{"scope":"Cover the empty input case","decision_id":"D7","actor":"designer","reason":"Confirmed missing case","evidence":"review:1","obligation_id":"O3","action":"authorize","id":"1"}"#.as_slice(),
+            Command::Decide(Decision {
+                id: "1".into(),
+                decision_id: Some("D7".into()),
+                actor: "designer".into(),
+                reason: "Confirmed missing case".into(),
+                evidence: Some("review:1".into()),
+                action: Action::Authorize {
+                    obligation_id: "O3".into(),
+                    scope: "Cover the empty input case".into(),
+                },
+            }),
+        ),
+        (
+            "guidance",
+            "guidance",
+            br#"{"directory":"/project","severity":2}"#.as_slice(),
+            Command::Guidance { directory: "/project".into(), severity: 2 },
+        ),
     ] {
         assert_eq!(parse_request(verb, bytes).ok(), Some(expected), "{name}");
     }
@@ -65,6 +104,23 @@ fn parse_request_contract() {
         ("get extra field", "get", br#"{"id":"F1","extra":1}"#),
         ("tally array", "tally", b"[]"),
         ("tally extra field", "tally", br#"{"id":"F1"}"#),
+        ("wrong owner type", "file", br#"{"source":"s","revision":"r","path":"p","by":"b","category":"c","severity":2,"evidence":"e","owner":1}"#),
+        ("wrong group type", "file", br#"{"source":"s","revision":"r","path":"p","by":"b","category":"c","severity":2,"evidence":"e","group_id":[]}"#),
+        ("decision array", "decide", br#"["1",null,"designer","Reviewed",null,"dismiss"]"#),
+        ("nested action", "decide", br#"{"id":"1","actor":"d","reason":"r","action":{"link":{"work_id":"W1"}}}"#),
+        ("unknown action", "decide", br#"{"id":"1","actor":"d","reason":"r","action":"delete"}"#),
+        ("missing reason", "decide", br#"{"id":"1","actor":"d","action":"dismiss"}"#),
+        ("missing scope", "decide", br#"{"id":"1","actor":"d","reason":"r","action":"authorize","obligation_id":"O3"}"#),
+        ("unrelated payload", "decide", br#"{"id":"1","actor":"d","reason":"r","action":"dismiss","work_id":"W1"}"#),
+        ("duplicate payload", "decide", br#"{"id":"1","actor":"d","reason":"r","action":"assign","owner":"a","owner":"b"}"#),
+        ("wrong token type", "decide", br#"{"id":"1","actor":"d","reason":"r","action":"dismiss","decision_id":7}"#),
+        ("guidance array", "guidance", br#"["/project",2]"#),
+        ("missing directory", "guidance", br#"{"severity":2}"#),
+        ("missing severity", "guidance", br#"{"directory":"/project"}"#),
+        ("wrong directory type", "guidance", br#"{"directory":[],"severity":2}"#),
+        ("wrong guidance severity type", "guidance", br#"{"directory":"/project","severity":"2"}"#),
+        ("extra guidance field", "guidance", br#"{"directory":"/project","severity":2,"db":"db"}"#),
+        ("duplicate guidance field", "guidance", br#"{"directory":"/project","severity":2,"severity":3}"#),
         ("invalid verb", "other", b"{}"),
     ];
     for (name, verb, bytes) in invalid {

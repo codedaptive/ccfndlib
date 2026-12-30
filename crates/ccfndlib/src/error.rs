@@ -3,5 +3,6 @@ pub enum Error {
     Invalid,
     NotFound,
     Conflict,
+    IllegalTransition,
     Storage,
 }

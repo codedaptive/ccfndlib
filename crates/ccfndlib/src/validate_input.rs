@@ -16,6 +16,8 @@ pub(crate) fn validate_input(input: &FileInput) -> Result<(), Error> {
         .flat_map(|obligation| [&obligation.id, &obligation.accepted_by]);
     let mut text = required
         .into_iter()
+        .chain(&input.owner)
+        .chain(&input.group_id)
         .chain(&input.dedupe_key)
         .chain(&input.links)
         .chain(acceptance);

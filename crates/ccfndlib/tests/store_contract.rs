@@ -9,6 +9,8 @@ fn input(source: &str, key: Option<&str>, obligation: Option<(&str, &str)>) -> F
         path: "src/name:28.rs".into(),
         line: Some(7),
         by: "reviewer".into(),
+        owner: None,
+        group_id: None,
         category: "test".into(),
         severity: 2,
         evidence: " first evidence ".into(),

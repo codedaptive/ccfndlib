@@ -1,12 +1,10 @@
-use crate::{validate_input::validate_input, Error, FileInput, Filed, Store};
+use crate::{
+    insert_finding::insert_finding, validate_input::validate_input, Error, FileInput, Filed, Store,
+};
 use rusqlite::{params, OptionalExtension, Transaction, TransactionBehavior};
 
-const LOOKUP: &str = "SELECT id, obligation_id IS ?3 AND accepted_by IS ?4
+const LOOKUP: &str = "SELECT id, original_obligation_id IS ?3 AND original_accepted_by IS ?4
     FROM findings WHERE source = ?1 AND dedupe_key = ?2";
-const INSERT: &str = "INSERT INTO findings (
-    source, revision, path, line, reporter, category, severity, evidence,
-    dedupe_key, links, obligation_id, accepted_by
-) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)";
 
 impl Store {
     pub fn file(&self, input: FileInput) -> Result<Filed, Error> {
@@ -39,24 +37,7 @@ impl Store {
                 None => {}
             }
         }
-        let id = transaction
-            .prepare_cached(INSERT)
-            .map_err(|_| Error::Storage)?
-            .insert(params![
-                input.source,
-                input.revision,
-                input.path,
-                input.line.map(|line| line.to_string()),
-                input.by,
-                input.category,
-                input.severity,
-                input.evidence,
-                input.dedupe_key,
-                serde_json::to_string(&input.links).map_err(|_| Error::Storage)?,
-                obligation_id,
-                accepted_by,
-            ])
-            .map_err(|_| Error::Storage)?;
+        let id = insert_finding(&transaction, &input)?;
         transaction.commit().map_err(|_| Error::Storage)?;
         Ok(Filed {
             id: id.to_string(),

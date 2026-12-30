@@ -9,6 +9,10 @@ pub struct FileInput {
     pub path: String,
     pub line: Option<u64>,
     pub by: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub owner: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub group_id: Option<String>,
     pub category: String,
     pub severity: u8,
     pub evidence: String,

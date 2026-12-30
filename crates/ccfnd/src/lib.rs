@@ -1,5 +1,6 @@
 mod command;
 mod dispatch;
+mod execute;
 mod parse_request;
 
 use command::Command;

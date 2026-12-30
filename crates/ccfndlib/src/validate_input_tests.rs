@@ -7,6 +7,8 @@ fn input() -> FileInput {
         path: "src/name:28.rs".into(),
         line: Some(7),
         by: " reviewer ".into(),
+        owner: None,
+        group_id: None,
         category: " test ".into(),
         severity: 2,
         evidence: " evidence ".into(),
@@ -37,6 +39,13 @@ fn validate_input_contract() {
     assert_eq!(obligation.id, " O3 ");
     assert_eq!(obligation.accepted_by, " owner ");
 
+    let assigned = FileInput {
+        owner: Some(" lib ".into()),
+        group_id: Some(" lib:day ".into()),
+        ..input()
+    };
+    assert_eq!(validate_input(&assigned), Ok(()));
+
     type Case = (&'static str, fn(&mut FileInput));
     let cases: &[Case] = &[
         ("blank source", |v| v.source = " \t".into()),
@@ -46,6 +55,8 @@ fn validate_input_contract() {
         ("parent escape", |v| v.path = "../file".into()),
         ("nested escape", |v| v.path = "src/../../file".into()),
         ("blank by", |v| v.by = " \t".into()),
+        ("blank owner", |v| v.owner = Some(" \t".into())),
+        ("blank group", |v| v.group_id = Some(" \t".into())),
         ("blank category", |v| v.category = " \t".into()),
         ("blank evidence", |v| v.evidence = " \t".into()),
         ("severity zero", |v| v.severity = 0),

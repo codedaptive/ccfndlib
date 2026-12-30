@@ -20,7 +20,8 @@ fn shared_explicit_database_is_visible_from_another_git_worktree() {
     let from_first = Store::open(repo.join("..").join("shared.sqlite")).unwrap();
     let filed = from_first.file(FileInput {
         source: "change:C7".into(), revision: "abc".into(), path: "src/lib.rs".into(),
-        line: None, by: "reviewer".into(), category: "test".into(), severity: 2,
+        line: None, by: "reviewer".into(), owner: None, group_id: None,
+        category: "test".into(), severity: 2,
         evidence: "evidence".into(), dedupe_key: None, links: vec![], obligation: None,
     }).unwrap();
     assert!(filed.created);

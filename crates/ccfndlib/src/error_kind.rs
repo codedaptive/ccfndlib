@@ -5,7 +5,7 @@ impl Error {
         match self {
             Error::Invalid => "invalid",
             Error::NotFound => "not_found",
-            Error::Conflict => "conflict",
+            Error::Conflict | Error::IllegalTransition => "conflict",
             Error::Storage => "storage",
         }
     }
