@@ -19,6 +19,8 @@ A reviewer spots a missing check for empty input. A test run catches the same bu
 
 The project is in development with no stable release yet. You can [record decisions](#record-a-decision) and [look up review guidance](#configuration). The caller authenticates the actor, enforces policy and decides whether to create or dispatch work.
 
+Licensed under the [MIT License](LICENSE.md). Copyright (c) 2026 Codedaptive.
+
 ## Try the CLI
 
 From the repository root, use a Rust toolchain with Cargo and a POSIX shell. The build uses bundled SQLite and needs access to the pinned [`ccutillib` dependency](crates/ccfndlib/Cargo.toml). This example creates a fresh temporary database.
