@@ -23,7 +23,7 @@ Licensed under the [MIT License](LICENSE.md). Copyright (c) 2026 Codedaptive.
 
 ## Try the CLI
 
-From the repository root, use a Rust toolchain with Cargo and a POSIX shell. The build uses bundled SQLite and needs access to the pinned [`ccutillib` dependency](crates/ccfndlib/Cargo.toml). This example creates a fresh temporary database.
+From the repository root, use a Rust toolchain with Cargo and a POSIX shell. The build uses bundled SQLite and the crates.io [`ccutillib` dependency](crates/ccfndlib/Cargo.toml); the workspace lockfile resolves it to version 1.0.0. This example creates a fresh temporary database.
 
 ```sh
 cargo build --locked -p ccfnd
