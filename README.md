@@ -1,4 +1,4 @@
-<img src="docs/assets/ccfndlib-hero.png" alt="Code Chi ccfndlib. Record each finding." width="100%">
+<img src="docs/assets/ccfndlib-hero.png" alt="Code Chi ccfndlib. Track findings and decisions." width="100%">
 
 <div align="center">
 
