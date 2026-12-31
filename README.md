@@ -4,26 +4,42 @@
 
 # Code Chi findings library (ccfndlib)
 
-**Keep the evidence from every review. Count each accepted obligation once.**
+**Record review findings in SQLite. Count each accepted obligation once.**
 
-[![Rust edition](https://img.shields.io/badge/Rust-2021-934b32)](crates/ccfndlib/Cargo.toml)
-![Release status](https://img.shields.io/badge/status-in_development-305f73)
+[![crates.io](https://img.shields.io/crates/v/ccfndlib.svg)](https://crates.io/crates/ccfndlib) · [MIT License](LICENSE.md)
 
-[Try the CLI](#try-the-cli) · [Finding fields](#finding-fields) · [Rust API](#rust-api) · [Configuration](#configuration) · [Tests](#tests)
+[Quick start](#quick-start) · [Rust API](#rust-api) · [Source CLI](#source-cli) · [Finding fields](#finding-fields) · [Decisions](#record-a-decision) · [Configuration](#configuration) · [Tests](#tests)
 
 </div>
 
-A reviewer spots a missing check for empty input. A test run catches the same bug. The maintainer accepts one fix. The repository now has **two observations and one accepted obligation**.
+`ccfndlib` is a Rust library for keeping review evidence and decisions in one repository-local database. A reviewer spots a missing check for empty input. A test run catches the same bug. The maintainer accepts one fix. The store keeps **two observations and one accepted obligation**, preserving each reporter, revision and piece of evidence.
 
-`ccfndlib` stores both reports in SQLite, including who filed each one, the revision they saw and the evidence they collected. Rust applications can use the library directly. Scripts can use [`ccfnd`](crates/ccfnd), the JSON command-line client.
+## Quick start
 
-The project is in development with no stable release yet. You can [record decisions](#record-a-decision) and [look up review guidance](#configuration). The caller authenticates the actor, enforces policy and decides whether to create or dispatch work.
+Add the library to your Rust project:
 
-Licensed under the [MIT License](LICENSE.md). Copyright (c) 2026 Codedaptive.
+```sh
+cargo add ccfndlib
+```
 
-## Try the CLI
+Open a dedicated SQLite file and read the counts. A new store starts at zero; opening the same file again reads the existing findings.
 
-From the repository root, use a Rust toolchain with Cargo and a POSIX shell. The build uses bundled SQLite and needs access to the pinned [`ccutillib` dependency](crates/ccfndlib/Cargo.toml). This example creates a fresh temporary database.
+```rust
+use ccfndlib::{Error, Store};
+
+fn main() -> Result<(), Error> {
+    let store = Store::open("findings.sqlite")?;
+    let counts = store.tally()?;
+    println!("{} observations, {} obligations", counts.observations, counts.obligations);
+    Ok(())
+}
+```
+
+To share findings across worktrees, pass the same absolute database path to each caller. The library records decisions; your application authenticates actors, enforces policy and decides whether to dispatch work.
+
+## Source CLI
+
+The [`ccfnd` JSON client](crates/ccfnd) is built from this repository. Adding the Rust dependency does not install a command. From the repository root, use Cargo and a POSIX shell to try the two-report example in a fresh temporary database. The build uses bundled SQLite and the [`ccutillib` configuration module](crates/ccfndlib/Cargo.toml).
 
 ```sh
 cargo build --locked -p ccfnd
@@ -160,14 +176,21 @@ With that example the result is `{"human_review":false}`. A missing file or key 
 
 ## Tests
 
-Run the [library](crates/ccfndlib/tests) and [CLI](crates/ccfnd/tests) tests from the workspace root.
+From the workspace root, fetch the locked dependencies once. The [Makefile](Makefile) runs the [library](crates/ccfndlib/tests) and [CLI](crates/ccfnd/tests) checks offline.
 
 ```sh
-cargo test --locked --workspace
+cargo fetch --locked
+make JIN=0 test GROUP=unit
+make JIN=0 test GROUP=integration
 ```
 
 The optional [bootstrap validation](crates/ccfnd/tests/bootstrap_validation.rs) files 1,000 observations, retries them and checks that all records and both counts stay unchanged.
 
 ```sh
-cargo test --locked -p ccfnd --test bootstrap_validation -- --ignored --nocapture
+make JIN=0 test-one DIR=crates/ccfnd GROUP=integration \
+  'kind_args=--test bootstrap_validation' 'CARGO_TEST_ARGS=-- --ignored --nocapture'
 ```
+
+## License
+
+[MIT License](LICENSE.md). Copyright (c) 2026 Codedaptive.
